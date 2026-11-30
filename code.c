@@ -1,11 +1,14 @@
 #include <stdio.h>
+
+#define CPUHOMEMODEL "5700U" // модель домашнего процессора  
+
 int main(){
 
     char memory[65536];
     char data[256*1024];
 
     int modelLen = 0; //длина названия модели процессора
-    char CPUModel[15];//название процессора
+    char CPUModelCur[20]; //название текущего процессора
     int hasDigit = 0;//флаг - введено число или нет
     int overflow = 0;//флаг - превышает ли число максимальное значение (100000)
     int digit = 0;//введенная цифра числа
@@ -13,11 +16,12 @@ int main(){
     long sum = 0;
     char buff[11];
     int q;//введенный символ
+ 
 
-    setbuf(stdin, NULL);
+    setbuf(stdin, NULL);// ввод не буферизирован
     //по условию название модели процессора длиннее 14 символов ввести нельзя
     printf("Введите модель процессора: ");
-     while((q = getchar()) != '\n'  && q != EOF && modelLen < 14){
+     while((q = getchar()) != '\n'  && q != EOF && modelLen < 19){
         if (q == ' '){
             printf("без пробелов\n");
             while ((q = getchar()) != '\n'  && q != EOF);
@@ -27,9 +31,9 @@ int main(){
         printf("Ничего не введено\n");
         return 0;
     }
-        CPUModel[modelLen++] = q;
+        CPUModelCur[modelLen++] = q;
     }
-    CPUModel[modelLen++] = '\0';
+    CPUModelCur[modelLen] = '\0';
     //чистим буфер если символов в названии модели оказалось больше  
     if (q != '\n' && q != EOF) {
     while ((q = getchar()) != '\n'  && q != EOF);
@@ -40,7 +44,7 @@ int main(){
         printf("Ничего не введено\n");
         return 0;
     } else {
-        printf("Модель процессора: %s\n", CPUModel);
+        printf("\nМодель текущего процессора: %s\n", CPUModelCur);
     }
     printf("Введите число N (0 < N <= 100000): ");
 
@@ -75,24 +79,27 @@ int main(){
     else if (!hasDigit){
         printf("Ничего не введено\n");
         return 0;
-    } else {
+    } 
+    //и если введен 0
+    else if (n == 0){
+        printf("Посчитать числа от 1 до %d будет проблематично\n", n);
+        return 3;
+    
+       } else {
         printf("Введено число %d\n", n);
     }
     //вычисляем сумму и заполняем массивы memory и data
-   for (int i = 1 ; i <= n ; i++){
+    int i;
+   for ( i = 1 ; i <= n ; i++){
         sum += i;
         memory[i % 65536] = i % 256;
         data[i % (256*1024)] = (sum + i) % 256;
     }
 
-    if (sum == 0){
-        printf("Посчитать числа от 1 до %ld будет проблематично\n", sum);
-        return 3;
-    }else{
-        printf("Сумма от 1 до %d: ", n);
+     printf("Сумма от 1 до %d: ", n);
         //значение суммы изначально перевернуто, поэтому переворачиваем его обратно
         long tmpsum = sum;     
-        int i = 0;
+        i = 0;
         while(tmpsum != 0){
             buff[i++] = (tmpsum % 10) + '0';
             tmpsum /= 10;
@@ -101,26 +108,29 @@ int main(){
     while(i > 0){
         putchar(buff[--i]); 
     }
-}
+
  putchar('\n');
 
     //Зашифровываем сумму. Шифр n-ная зашифрованная цифра = остаток деления на 10 от суммы n-ного числа суммы и ASCII кода n-ного символа названия модели 
     printf("Зашифрованная сумма: ");
     char strint[20];
     snprintf(strint,sizeof(strint), "%ld", sum);// функция для перевода из числа в строку
+    char strint2[20];
+    for(int i = 0 ; i < 20; i++){
+        strint2[i] = strint[i];
+    }
+
     int j = 0;
     while(strint[j] != '\0' && j < 20 ){
-        strint[j] = (strint[j] - '0' + CPUModel[j % modelLen]) % 10 + '0';
-        j++;
-    }
-    //отрезаем нули в начале, если они есть
-    j = 0;
-    while(strint[j] == '0' && j < 20 && strint[j] != '\0'){
-        j++;
-    }
-    //Выводим зашифрованную сумму
-    while(strint[j] != '\0' && j < 20){
+        strint[j] = ('0' + ((strint[j] - '0') + CPUModelCur[j % modelLen]) % 10);
         putchar(strint[j++]);
+    }
+    putchar('\n');
+    printf("Зашифрованная сумма домашнего процессора: ");
+   j = 0;
+   while(strint2[j] != '\0' && j < 20 ){
+        strint2[j] = ('0' + ((strint2[j] - '0') + CPUHOMEMODEL[j % 5]) % 10);
+        putchar(strint2[j++]);
     }
     putchar('\n');
     return 0;
