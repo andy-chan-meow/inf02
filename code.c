@@ -17,7 +17,7 @@ int main(){
     char buff[11];
     int q;//введенный символ
  
-
+    setbuf(stdin, NULL);
     //длина названия процессора ограничена 19 символами
     printf("Введите модель процессора: ");
     while((q = getchar()) != '\n'  && q != EOF && modelLen < 19){
