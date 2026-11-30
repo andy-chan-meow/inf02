@@ -24,11 +24,11 @@ int main(){
         if (q == ' '){
             printf("без пробелов\n");
             while ((q = getchar()) != '\n'  && q != EOF);
-            return -2;
+            break;
         }
         if(q == '\n' || q == EOF) {
             printf("Ничего не введено\n");
-            return 0;
+            break;
         }
         CPUModelCur[modelLen++] = q;
     }
@@ -37,14 +37,7 @@ int main(){
     if (q != '\n' && q != EOF) {
         while ((q = getchar()) != '\n'  && q != EOF);
     }
-
-    //при нулевой длине названия модели программа завершается
-    if (modelLen == 0){
-        printf("Ничего не введено\n");
-        return 0;
-    } else {
-        printf("\nМодель текущего процессора: %s\n", CPUModelCur);
-    }
+    
     printf("Введите число N (0 < N <= 100000): ");
 
     //вводим число N (до 100000)
@@ -109,6 +102,28 @@ int main(){
     }
 
     putchar('\n');
+    char strint[20];
+    snprintf(strint,sizeof(strint), "%lld", sum);// функция для перевода из числа в строку
+    char strint2[20];
+    for(int i = 0 ; i < 20; i++){
+        strint2[i] = strint[i];
+    }
+
+    //при нулевой длине названия модели процессора выводится только сумма, зашифрованная с помощью названия домашнего процессора
+    if (modelLen == 0){
+        printf("Ничего не введено\n");
+        printf("Зашифрованная сумма домашнего процессора: ");
+        int j = 0;
+        while(strint2[j] != '\0' && j < 20 ){
+            strint2[j] = ('0' + ((strint2[j] - '0') + CPUHOMEMODEL[j % 5]) % 10);
+            putchar(strint2[j++]);
+        }
+        putchar('\n');
+        return 0;
+    } else {
+        printf("Модель текущего процессора: %s\n", CPUModelCur);
+    }
+    
     int flag = 1;
     if (modelLen == 5){
         for (int k = 0 ; k < 5 ; k++){
@@ -121,13 +136,6 @@ int main(){
         flag = 0;
     }
 
-    char strint[20];
-    snprintf(strint,sizeof(strint), "%lld", sum);// функция для перевода из числа в строку
-    char strint2[20];
-    for(int i = 0 ; i < 20; i++){
-        strint2[i] = strint[i];
-    }
-    
     //Зашифровываем сумму. Шифр n-ная зашифрованная цифра = остаток деления на 10 от суммы n-ного числа суммы и ASCII кода n-ного символа названия модели 
     printf("Зашифрованная сумма: ");
     int j = 0;
@@ -144,7 +152,6 @@ int main(){
             putchar(strint2[j++]);
         }
     }
-
     putchar('\n');
     return 0;
 } 
