@@ -58,14 +58,14 @@ int main(){
         } else {
             printf("Неверный ввод\n");
             while ((q = getchar()) != '\n' && q != EOF);
-            return -3;
+            return 1;
             
         }
     }
     //N > 100000, завершаем программу, ведь ввод неверный
     if (overflow){
         printf("Число больше 100000\n");
-        return 1;
+        return -3;
     } 
     //также завершаем программу если ничего не введено    
     else if (!hasDigit){
